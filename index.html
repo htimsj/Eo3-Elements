@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Health Habits Tracker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #e0f2fe 0%, #ddd6fe 100%);
+            min-height: 100vh;
+            padding: 16px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            padding: 24px;
+            margin-bottom: 16px;
+        }
+
+        h1 {
+            font-size: 28px;
+            color: #1f2937;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #6b7280;
+            margin-bottom: 16px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .stat-card {
+            border-radius: 12px;
+            padding: 16px;
+        }
+
+        .stat-card.progress {
+            background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+        }
+
+        .stat-card.streak {
+            background: linear-gradient(135deg, #e9d5ff 0%, #d8b4fe 100%);
+        }
+
+        .stat-label {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .stat-card.progress .stat-label {
+            color: #059669;
+        }
+
+        .stat-card.streak .stat-label {
+            color: #7c3aed;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: bold;
+            margin-bottom: 2px;
+        }
+
+        .stat-card.progress .stat-value {
+            color: #047857;
+        }
+
+        .stat-card.streak .stat-value {
+            color: #6d28d9;
+        }
+
+        .stat-detail {
+            font-size: 14px;
+        }
+
+        .stat-card.progress .stat-detail {
+            color: #059669;
+        }
+
+        .stat-card.streak .stat-detail {
+            color: #7c3aed;
+        }
+
+        .view-toggle {
+            display: flex;
+            gap: 8px;
+        }
+
+        .view-btn {
+            flex: 1;
+            padding: 10px 16px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 14px;
+        }
+
+        .view-btn.active {
+            background: #4f46e5;
+            color: white;
+        }
+
+        .view-btn:not(.active) {
+            background: #f3f4f6;
+            color: #6b7280;
+        }
+
+        .view-btn:not(.active):hover {
+            background: #e5e7eb;
+        }
+
+        .habits-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .habit-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            padding: 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 2px solid transparent;
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+        }
+
+        .habit-card:hover {
+            border-color: #e5e7eb;
+        }
+
+        .habit-card.completed {
+            border-color: #86efac;
+            background: #f0fdf4;
+        }
+
+        .habit-checkbox {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            margin-top: 4px;
+        }
+
+        .habit-card:not(.completed) .habit-checkbox {
+            background: #e5e7eb;
+        }
+
+        .habit-card.completed .habit-checkbox {
+            background: #22c55e;
+        }
+
+        .checkmark {
+            display: none;
+            color: white;
+            font-weight: bold;
+            font-size: 20px;
+        }
+
+        .habit-card.completed .checkmark {
+            display: block;
+        }
+
+        .habit-dot {
+            width: 12px;
+            height: 12px;
+            background: white;
+            border-radius: 50%;
+        }
+
+        .habit-card.completed .habit-dot {
+            display: none;
+        }
+
+        .habit-content {
+            flex: 1;
+        }
+
+        .habit-name {
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 4px;
+            font-size: 16px;
+        }
+
+        .habit-goal {
+            font-size: 14px;
+            color: #6b7280;
+        }
+
+        .week-view {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            padding: 24px;
+        }
+
+        .week-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: #1f2937;
+            margin-bottom: 16px;
+        }
+
+        .week-days {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .day-row {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .day-label {
+            width: 48px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        .day-name {
+            font-size: 12px;
+            font-weight: 600;
+            color: #6b7280;
+        }
+
+        .day-num {
+            font-size: 18px;
+            font-weight: bold;
+            color: #1f2937;
+        }
+
+        .day-progress {
+            flex: 1;
+        }
+
+        .day-stats {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 4px;
+            font-size: 14px;
+        }
+
+        .day-count {
+            font-weight: 600;
+            color: #1f2937;
+        }
+
+        .day-percentage {
+            font-weight: bold;
+            color: #1f2937;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 12px;
+            background: #e5e7eb;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            transition: width 0.3s;
+            border-radius: 6px;
+        }
+
+        .progress-fill.high {
+            background: #22c55e;
+        }
+
+        .progress-fill.medium {
+            background: #eab308;
+        }
+
+        .progress-fill.low {
+            background: #f87171;
+        }
+
+        .footer {
+            text-align: center;
+            color: #6b7280;
+            font-size: 14px;
+            margin-top: 24px;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 640px) {
+            h1 {
+                font-size: 24px;
+            }
+
+            .stats {
+                gap: 12px;
+            }
+
+            .stat-card {
+                padding: 12px;
+            }
+
+            .stat-value {
+                font-size: 28px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Daily Health Habits</h1>
+            <p class="subtitle">Track your 9 essential daily practices</p>
+            
+            <div class="stats">
+                <div class="stat-card progress">
+                    <div class="stat-label">Today's Progress</div>
+                    <div class="stat-value" id="todayPercentage">0%</div>
+                    <div class="stat-detail" id="todayCount">0 of 9 done</div>
+                </div>
+                <div class="stat-card streak">
+                    <div class="stat-label">Current Streak</div>
+                    <div class="stat-value" id="streakDays">0</div>
+                    <div class="stat-detail">days consistent</div>
+                </div>
+            </div>
+
+            <div class="view-toggle">
+                <button class="view-btn active" id="todayBtn" onclick="showView('today')">
+                    📅 Today
+                </button>
+                <button class="view-btn" id="weekBtn" onclick="showView('week')">
+                    📈 Week
+                </button>
+            </div>
+        </div>
+
+        <div id="todayView" class="habits-list"></div>
+        <div id="weekView" class="week-view hidden"></div>
+
+        <div class="footer">
+            Your data is stored locally on this device
+        </div>
+    </div>
+
+    <script>
+        const habits = [
+            { id: 'sleep', name: 'Sleep', goal: '7+ hours per night' },
+            { id: 'hydration', name: 'Hydration', goal: '50% of bodyweight in oz of water' },
+            { id: 'nutrition', name: 'Nutrition', goal: 'Meat + veggies in 2+ meals' },
+            { id: 'bloodflow', name: 'Blood Flow', goal: '12,000+ steps or light activity' },
+            { id: 'sun', name: 'Sun Exposure', goal: '10+ minutes (even if cloudy)' },
+            { id: 'digestion', name: 'Digestion', goal: 'Chew slowly, limit liquids at meals' },
+            { id: 'fasting', name: 'Meal Timing', goal: '12+ hours fasting (ex: 7pm-7am)' },
+            { id: 'warmcool', name: 'Warm-up/Cool-down', goal: '5 minutes each' },
+            { id: 'downregulation', name: 'Downregulation', goal: 'Meditate, breathe, journal, limit screens' }
+        ];
+
+        let history = {};
+        let completedToday = {};
+        let currentView = 'today';
+
+        function getTodayString() {
+            const today = new Date();
+            return today.toISOString().split('T')[0];
+        }
+
+        function loadData() {
+            const stored = localStorage.getItem('health-habits-data');
+            if (stored) {
+                history = JSON.parse(stored);
+                completedToday = history[getTodayString()] || {};
+            }
+        }
+
+        function saveData() {
+            const today = getTodayString();
+            history[today] = completedToday;
+            localStorage.setItem('health-habits-data', JSON.stringify(history));
+        }
+
+        function calculateStreak() {
+            let streak = 0;
+            const today = new Date();
+            
+            for (let i = 0; i < 365; i++) {
+                const checkDate = new Date(today);
+                checkDate.setDate(checkDate.getDate() - i);
+                const dateStr = checkDate.toISOString().split('T')[0];
+                
+                const dayData = history[dateStr];
+                if (!dayData) break;
+                
+                const completed = Object.values(dayData).filter(Boolean).length;
+                if (completed >= 7) {
+                    streak++;
+                } else {
+                    break;
+                }
+            }
+            
+            return streak;
+        }
+
+        function updateStats() {
+            const completed = Object.values(completedToday).filter(Boolean).length;
+            const percentage = Math.round((completed / habits.length) * 100);
+            
+            document.getElementById('todayPercentage').textContent = percentage + '%';
+            document.getElementById('todayCount').textContent = `${completed} of ${habits.length} done`;
+            document.getElementById('streakDays').textContent = calculateStreak();
+        }
+
+        function toggleHabit(habitId) {
+            completedToday[habitId] = !completedToday[habitId];
+            saveData();
+            updateStats();
+            renderToday();
+        }
+
+        function renderToday() {
+            const container = document.getElementById('todayView');
+            container.innerHTML = habits.map(habit => `
+                <div class="habit-card ${completedToday[habit.id] ? 'completed' : ''}" onclick="toggleHabit('${habit.id}')">
+                    <div class="habit-checkbox">
+                        <span class="checkmark">✓</span>
+                        <div class="habit-dot"></div>
+                    </div>
+                    <div class="habit-content">
+                        <div class="habit-name">${habit.name}</div>
+                        <div class="habit-goal">${habit.goal}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function getLast7Days() {
+            const days = [];
+            const today = new Date();
+            
+            for (let i = 6; i >= 0; i--) {
+                const date = new Date(today);
+                date.setDate(date.getDate() - i);
+                const dateStr = date.toISOString().split('T')[0];
+                const dayName = date.toLocaleDateString('en-US', { weekday: 'short' });
+                const dayNum = date.getDate();
+                
+                const dayData = history[dateStr] || {};
+                const completed = Object.values(dayData).filter(Boolean).length;
+                const percentage = Math.round((completed / habits.length) * 100);
+                
+                let progressClass = 'low';
+                if (percentage >= 75) progressClass = 'high';
+                else if (percentage >= 50) progressClass = 'medium';
+                
+                days.push({
+                    dayName,
+                    dayNum,
+                    completed,
+                    total: habits.length,
+                    percentage,
+                    progressClass
+                });
+            }
+            
+            return days;
+        }
+
+        function renderWeek() {
+            const days = getLast7Days();
+            const container = document.getElementById('weekView');
+            
+            container.innerHTML = `
+                <div class="week-title">Last 7 Days</div>
+                <div class="week-days">
+                    ${days.map(day => `
+                        <div class="day-row">
+                            <div class="day-label">
+                                <div class="day-name">${day.dayName}</div>
+                                <div class="day-num">${day.dayNum}</div>
+                            </div>
+                            <div class="day-progress">
+                                <div class="day-stats">
+                                    <span class="day-count">${day.completed} / ${day.total}</span>
+                                    <span class="day-percentage">${day.percentage}%</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill ${day.progressClass}" style="width: ${day.percentage}%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function showView(view) {
+            currentView = view;
+            
+            const todayBtn = document.getElementById('todayBtn');
+            const weekBtn = document.getElementById('weekBtn');
+            const todayView = document.getElementById('todayView');
+            const weekView = document.getElementById('weekView');
+            
+            if (view === 'today') {
+                todayBtn.classList.add('active');
+                weekBtn.classList.remove('active');
+                todayView.classList.remove('hidden');
+                weekView.classList.add('hidden');
+                renderToday();
+            } else {
+                todayBtn.classList.remove('active');
+                weekBtn.classList.add('active');
+                todayView.classList.add('hidden');
+                weekView.classList.remove('hidden');
+                renderWeek();
+            }
+        }
+
+        // Initialize app
+        loadData();
+        updateStats();
+        renderToday();
+    </script>
+</body>
+</html>
